@@ -134,14 +134,17 @@ def audit(
         else:
             ast_doc = json.loads(audit_json_path.read_text(encoding="utf-8"))
             ast_summary = {
-                "total_loops": ast_doc.get("total_loops"),
-                "unverified": ast_doc.get("unverified"),
+                "packages_scanned": ast_doc.get("packages_scanned"),
+                "total_map_ranges": ast_doc.get("total_map_ranges"),
                 "order_sensitive": ast_doc.get("order_sensitive"),
+                "order_independent": ast_doc.get("order_independent"),
             }
-            if int(ast_doc.get("unverified") or 0) != 0:
-                errors.append(f"cataloger-audit.json has unverified={ast_doc.get('unverified')}")
-            if int(ast_doc.get("total_loops") or 0) <= 0:
-                errors.append("cataloger-audit.json recorded 0 total_loops")
+            if int(ast_doc.get("packages_scanned") or 0) <= 0:
+                errors.append("cataloger-audit.json recorded 0 packages_scanned")
+            if int(ast_doc.get("order_sensitive") or 0) != 0:
+                errors.append(f"cataloger-audit.json has order_sensitive={ast_doc.get('order_sensitive')}")
+            if int(ast_doc.get("total_map_ranges") or 0) <= 0:
+                errors.append("cataloger-audit.json recorded 0 total_map_ranges")
 
     if git_repo_path is not None:
         proc = subprocess.run(

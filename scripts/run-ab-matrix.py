@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -326,6 +327,28 @@ def run_syft_json_drift(binary: Path, case: dict[str, Any], fixtures_root: Path,
     return state
 
 
+def syft_scan_dual_json(binary: Path, fixture_dir: Path, *, include_dev: bool, timeout_sec: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run one Syft scan emitting both cyclonedx-json and syft-json from the same execution."""
+    with tempfile.TemporaryDirectory(prefix="syft-scan-") as td:
+        td_path = Path(td)
+        cdx_file = td_path / "cdx.json"
+        syft_file = td_path / "syft.json"
+        run_process_isolated(
+            [
+                str(binary), "scan", f"dir:{fixture_dir}",
+                "-o", f"cyclonedx-json={cdx_file}",
+                "-o", f"syft-json={syft_file}",
+            ],
+            env=clean_syft_env(td_path, include_dev=include_dev),
+            timeout_sec=timeout_sec,
+        )
+        cdx_doc = json.loads(cdx_file.read_text(encoding="utf-8"))
+        syft_doc = json.loads(syft_file.read_text(encoding="utf-8"))
+    if not isinstance(cdx_doc, dict) or not isinstance(syft_doc, dict):
+        raise RuntimeError("unexpected non-object JSON root from dual scan")
+    return cdx_doc, syft_doc
+
+
 def run_control(binary: Path, case: dict[str, Any], fixtures_root: Path, *, budget: int, timeout_sec: int) -> dict[str, Any]:
     fixture_dir = fixtures_root / case["fixture"]
     min_pkgs = int(case.get("min_packages", 1))
@@ -339,9 +362,8 @@ def run_control(binary: Path, case: dict[str, Any], fixtures_root: Path, *, budg
         "observations": [],
     }
     for scan_num in range(1, budget + 1):
-        cdx_doc = syft_scan_json(binary, fixture_dir, "cyclonedx-json", include_dev=False, timeout_sec=timeout_sec)
+        cdx_doc, syft_doc = syft_scan_dual_json(binary, fixture_dir, include_dev=False, timeout_sec=timeout_sec)
         cdx_fp, canonical = fingerprint_cyclonedx_paired(cdx_doc, min_pkgs)
-        syft_doc = syft_scan_json(binary, fixture_dir, "syft-json", include_dev=False, timeout_sec=timeout_sec)
         syft_fp, _, _, rel_count = fingerprint_syft_json(syft_doc)
         state["completed_scans"] = scan_num
         if state["canonical_packages"] is None:
@@ -419,7 +441,7 @@ def main(argv: list[str] | None = None) -> int:
             "syft_json_drift": run_syft_json_drift,
         }
 
-        for case in cases:
+        def eval_case(case: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             cid = case["id"]
             kind = case["kind"]
             check = case["check"]
@@ -461,7 +483,7 @@ def main(argv: list[str] | None = None) -> int:
                 reason = str(exc)
 
             elapsed = round(time.monotonic() - t0, 2)
-            result["cases"][cid] = {
+            entry = {
                 "ecosystem": case["ecosystem"],
                 "kind": kind,
                 "check": check,
@@ -471,17 +493,26 @@ def main(argv: list[str] | None = None) -> int:
                 "stock": stock_res,
                 "candidate": cand_res,
             }
-            if verdict == "pass":
-                result["summary"]["passed"] += 1
-            elif verdict == "error":
-                result["summary"]["errors"] += 1
-                overall_ok = False
-            else:
-                result["summary"]["failed"] += 1
-                overall_ok = False
-            result["summary"]["total"] += 1
-            atomic_write_json(result_path, result)
             print(f"[AB]   -> {cid}: {verdict.upper()} ({elapsed}s) — {reason}", flush=True)
+            return cid, entry
+
+        workers = max(1, min(os.cpu_count() or 2, 4))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(eval_case, c) for c in cases]
+            for fut in as_completed(futs):
+                cid, entry = fut.result()
+                result["cases"][cid] = entry
+                verdict = entry["verdict"]
+                if verdict == "pass":
+                    result["summary"]["passed"] += 1
+                elif verdict == "error":
+                    result["summary"]["errors"] += 1
+                    overall_ok = False
+                else:
+                    result["summary"]["failed"] += 1
+                    overall_ok = False
+                result["summary"]["total"] += 1
+                atomic_write_json(result_path, result)
 
         result["finalized"] = True
         result["completed_at"] = utc_now()
