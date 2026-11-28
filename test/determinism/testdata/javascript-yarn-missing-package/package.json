@@ -1,0 +1,10 @@
+{
+  "name": "missing-package-repro",
+  "private": true,
+  "dependencies": {
+    "parser": "^1.0.0"
+  },
+  "devDependencies": {
+    "dev-tool": "^1.0.0"
+  }
+}

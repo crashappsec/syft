@@ -1,0 +1,41 @@
+__metadata:
+  version: 8
+  cacheKey: 10c0
+
+"missing-package-repro@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "missing-package-repro@workspace:."
+  dependencies:
+    dev-tool: "npm:^1.0.0"
+    parser: "npm:^1.0.0"
+  languageName: unknown
+  linkType: soft
+
+"parser@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "parser@npm:1.0.0"
+  dependencies:
+    helper: "npm:^1.0.0"
+  languageName: node
+  linkType: hard
+
+"parser@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "parser@npm:2.0.0"
+  languageName: node
+  linkType: hard
+
+"dev-tool@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "dev-tool@npm:1.0.0"
+  dependencies:
+    helper: "npm:^1.0.0"
+    parser: "npm:^2.0.0"
+  languageName: node
+  linkType: hard
+
+"helper@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "helper@npm:1.0.0"
+  languageName: node
+  linkType: hard

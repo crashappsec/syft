@@ -1,0 +1,12 @@
+{
+  "graph_lock": {
+    "nodes": {
+      "0": { "ref": "app/1.0.0", "requires": ["1"] },
+      "1": { "ref": "mid/1.0.0#r1", "package_id": "pid1", "requires": ["2"] },
+      "2": { "ref": "leafA/1.0.0#r2", "package_id": "pid2" },
+      "3": { "ref": "mid/1.0.0#r1", "package_id": "pid1", "requires": ["4"] },
+      "4": { "ref": "leafB/1.0.0#r4", "package_id": "pid4" }
+    }
+  },
+  "version": "0.4"
+}

@@ -1,0 +1,20 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "bun-repro",
+      "dependencies": {
+        "parser": "^1.0.0"
+      },
+      "devDependencies": {
+        "dev-tool": "^1.0.0"
+      }
+    }
+  },
+  "packages": {
+    "parser": ["parser@1.0.0", "", { "dependencies": { "helper": "^1.0.0" } }, "sha512-p1"],
+    "dev-tool/parser": ["parser@2.0.0", "", {}, "sha512-p2"],
+    "dev-tool": ["dev-tool@1.0.0", "", { "dependencies": { "helper": "^1.0.0", "parser": "^2.0.0" } }, "sha512-dt"],
+    "helper": ["helper@1.0.0", "", {}, "sha512-hlp"]
+  }
+}

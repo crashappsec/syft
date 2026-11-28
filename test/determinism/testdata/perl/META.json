@@ -1,0 +1,12 @@
+{
+  "name": "Demo-Perl-Dist",
+  "version": "1.2.3",
+  "abstract": "Deterministic test fixture",
+  "license": ["perl_5"],
+  "provides": {
+    "Demo::Perl::Dist": { "file": "lib/Demo/Perl/Dist.pm", "version": "1.2.3" }
+  },
+  "prereqs": {
+    "runtime": { "requires": { "JSON::PP": "4.00", "Scalar::Util": "1.50" } }
+  }
+}

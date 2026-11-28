@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "javascript-yarn-missing-package",
+      "ecosystem": "javascript",
+      "kind": "collision",
+      "check": "missing_package",
+      "fixture": "javascript-yarn-missing-package",
+      "cataloger": "javascript-lock-cataloger",
+      "target_package": ["helper", "1.0.0"],
+      "required_prod_package": ["parser", "1.0.0"],
+      "excluded_dev_package": ["dev-tool", "1.0.0"],
+      "min_packages": 2
+    },
+    {
+      "id": "javascript-yarn-changing-ref",
+      "ecosystem": "javascript",
+      "kind": "collision",
+      "check": "changing_reference",
+      "fixture": "javascript-yarn-changing-ref",
+      "target_package": ["resolve", "1.22.8"],
+      "target_purl": "pkg:npm/resolve@1.22.8",
+      "min_packages": 1
+    },
+    {
+      "id": "javascript-bun-missing-package",
+      "ecosystem": "javascript",
+      "kind": "collision",
+      "check": "missing_package",
+      "fixture": "javascript-bun-missing-package",
+      "cataloger": "javascript-lock-cataloger",
+      "target_package": ["helper", "1.0.0"],
+      "required_prod_package": ["parser", "1.0.0"],
+      "excluded_dev_package": ["dev-tool", "1.0.0"],
+      "min_packages": 2
+    },
+    {
+      "id": "javascript-npm-v1-collision",
+      "ecosystem": "javascript",
+      "kind": "collision",
+      "check": "syft_json_drift",
+      "fixture": "javascript-npm-v1-collision",
+      "required_packages": ["alpha@1.0.0", "beta@1.0.0", "shared@1.0.0"],
+      "min_packages": 3,
+      "min_relationships": 6
+    },
+    {
+      "id": "python-uv-source-drift",
+      "ecosystem": "python",
+      "kind": "collision",
+      "check": "changing_reference",
+      "fixture": "python-uv-source-drift",
+      "target_package": ["demo-pkg", "1.2.3"],
+      "target_purl": "pkg:pypi/demo-pkg@1.2.3",
+      "min_packages": 1
+    },
+    {
+      "id": "ruby-gemspec-multi-field",
+      "ecosystem": "ruby",
+      "kind": "collision",
+      "check": "syft_json_drift",
+      "fixture": "ruby-gemspec-multi-field",
+      "required_packages": ["demo-gem@1.2.3"],
+      "min_packages": 1,
+      "min_relationships": 2
+    },
+    {
+      "id": "cpp-conan-v1-collision",
+      "ecosystem": "cpp",
+      "kind": "collision",
+      "check": "syft_json_drift",
+      "fixture": "cpp-conan-v1-collision",
+      "required_packages": ["app@1.0.0", "mid@1.0.0", "leafA@1.0.0", "leafB@1.0.0"],
+      "min_packages": 4,
+      "min_relationships": 11
+    },
+    {
+      "id": "multi-file-concurrent",
+      "ecosystem": "multi",
+      "kind": "collision",
+      "check": "syft_json_drift",
+      "fixture": "multi-file-concurrent",
+      "required_packages": ["resolve@1.22.8", "demo-pkg@1.2.3", "demo-gem@1.2.3", "mid@1.0.0"],
+      "min_packages": 8
+    },
+    {
+      "id": "javascript-npm-control",
+      "ecosystem": "javascript",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "javascript-npm-control",
+      "min_packages": 2
+    },
+    {
+      "id": "cpp-conan-v1",
+      "ecosystem": "cpp",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "cpp-conan-v1",
+      "min_packages": 2
+    },
+    {
+      "id": "conda",
+      "ecosystem": "conda",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "conda",
+      "min_packages": 1
+    },
+    {
+      "id": "dart",
+      "ecosystem": "dart",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "dart",
+      "min_packages": 1
+    },
+    {
+      "id": "dotnet",
+      "ecosystem": "dotnet",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "dotnet",
+      "min_packages": 1
+    },
+    {
+      "id": "elixir",
+      "ecosystem": "elixir",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "elixir",
+      "min_packages": 1
+    },
+    {
+      "id": "erlang",
+      "ecosystem": "erlang",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "erlang",
+      "min_packages": 1
+    },
+    {
+      "id": "golang",
+      "ecosystem": "golang",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "golang",
+      "min_packages": 2
+    },
+    {
+      "id": "haskell",
+      "ecosystem": "haskell",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "haskell",
+      "min_packages": 1
+    },
+    {
+      "id": "java",
+      "ecosystem": "java",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "java",
+      "min_packages": 2
+    },
+    {
+      "id": "lua",
+      "ecosystem": "lua",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "lua",
+      "min_packages": 1
+    },
+    {
+      "id": "nix",
+      "ecosystem": "nix",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "nix",
+      "min_packages": 1
+    },
+    {
+      "id": "ocaml",
+      "ecosystem": "ocaml",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "ocaml",
+      "min_packages": 1
+    },
+    {
+      "id": "perl",
+      "ecosystem": "perl",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "perl",
+      "min_packages": 1
+    },
+    {
+      "id": "php",
+      "ecosystem": "php",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "php",
+      "min_packages": 1
+    },
+    {
+      "id": "prolog",
+      "ecosystem": "prolog",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "prolog",
+      "min_packages": 1
+    },
+    {
+      "id": "r",
+      "ecosystem": "r",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "r",
+      "min_packages": 1
+    },
+    {
+      "id": "ruby",
+      "ecosystem": "ruby",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "ruby",
+      "min_packages": 1
+    },
+    {
+      "id": "rust",
+      "ecosystem": "rust",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "rust",
+      "min_packages": 1
+    },
+    {
+      "id": "swift",
+      "ecosystem": "swift",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "swift",
+      "min_packages": 1
+    }
+  ]
+}

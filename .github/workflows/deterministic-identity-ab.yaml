@@ -9,16 +9,20 @@ on:
   workflow_dispatch:
     inputs:
       scan_budget:
-        description: 'Number of scans per case (50 for PR, 200 for release)'
+        description: 'Number of scans per case (50 for PR/push, 200 for release)'
         required: false
         default: '50'
 
 permissions:
   contents: read
 
+env:
+  STOCK_IMAGE: anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+  STOCK_AMD64_SHA256: 17cc40c1e40dbfdeb8c84b6d9928909bceb793f22e8a8023ef408625f1d96ec5
+
 jobs:
   static-audit-and-unit:
-    name: Static Go-Map Audit & Unit Tests
+    name: Static Go-Map Audit & Determinism Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,15 +40,45 @@ jobs:
       - name: Compile ruleguard rules
         run: go build -tags gorules ./test/rules
 
-      - name: Run cataloger unit tests
+      - name: Run deterministic identity unit and 21-ecosystem integration tests
+        env:
+          SYFT_DETERMINISM_ITERATIONS: "20"
         run: |
-          go test -short -race -tags=containers_image_openpgp,exclude_graphdriver_btrfs \
+          go test -race -tags=containers_image_openpgp,exclude_graphdriver_btrfs \
             ./internal/sortediter \
             ./syft/pkg \
-            ./syft/pkg/cataloger/...
+            ./test/determinism/... \
+            ./syft/pkg/cataloger/javascript \
+            ./syft/pkg/cataloger/python \
+            ./syft/pkg/cataloger/cpp \
+            ./syft/pkg/cataloger/dart \
+            ./syft/pkg/cataloger/erlang \
+            ./syft/pkg/cataloger/ruby \
+            ./syft/pkg/cataloger/rust \
+            ./syft/pkg/cataloger/generic \
+            ./syft/pkg/cataloger/internal/dependency \
+            ./syft/pkg/cataloger/internal/cpegenerate
 
-      - name: Build reproducible Linux AMD64 Syft binary
+      - name: Upload static AST audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cataloger-audit-json
+          path: test/package-identity/cataloger-audit.json
+          retention-days: 30
+
+  build-candidate:
+    name: Build Reproducible Linux AMD64 Syft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build static Linux AMD64 binary
         run: |
+          mkdir -p dist
           COMMIT=$(git rev-parse HEAD)
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
             -trimpath \
@@ -54,7 +88,7 @@ jobs:
           sha256sum dist/syft-linux-amd64 | tee dist/syft-linux-amd64.sha256
           go version -m dist/syft-linux-amd64 > dist/syft-linux-amd64.toolchain.txt
 
-      - name: Upload candidate binary and audit report
+      - name: Upload candidate binary
         uses: actions/upload-artifact@v4
         with:
           name: syft-candidate-linux-amd64
@@ -62,5 +96,63 @@ jobs:
             dist/syft-linux-amd64
             dist/syft-linux-amd64.sha256
             dist/syft-linux-amd64.toolchain.txt
-            test/package-identity/cataloger-audit.json
+          retention-days: 30
+
+  live-ab-21-ecosystems:
+    name: Live 21-Ecosystem A/B Matrix (Stock v1.57.2 vs Candidate)
+    runs-on: ubuntu-latest
+    needs: [static-audit-and-unit, build-candidate]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download candidate binary and AST audit
+        uses: actions/download-artifact@v4
+        with:
+          path: ci-artifacts
+
+      - name: Extract and verify pinned stock v1.57.2 Linux AMD64 binary
+        run: |
+          mkdir -p ab-bins ab-results
+          docker pull --platform linux/amd64 "${STOCK_IMAGE}"
+          cid=$(docker create --platform linux/amd64 "${STOCK_IMAGE}")
+          docker cp "${cid}:/syft" ab-bins/stock-syft-linux-amd64
+          docker rm "${cid}"
+          chmod +x ab-bins/stock-syft-linux-amd64
+          echo "${STOCK_AMD64_SHA256}  ab-bins/stock-syft-linux-amd64" | sha256sum -c -
+          cp ci-artifacts/syft-candidate-linux-amd64/syft-linux-amd64 ab-bins/candidate-syft-linux-amd64
+          chmod +x ab-bins/candidate-syft-linux-amd64
+
+      - name: Run 21-ecosystem + 7-collision live A/B matrix
+        env:
+          SCAN_BUDGET: ${{ github.event.inputs.scan_budget || '50' }}
+        run: |
+          CAND_SHA=$(awk '{print $1}' ci-artifacts/syft-candidate-linux-amd64/syft-linux-amd64.sha256)
+          python3 ./scripts/run-ab-matrix.py \
+            --stock-syft ab-bins/stock-syft-linux-amd64 \
+            --stock-sha256 "${STOCK_AMD64_SHA256}" \
+            --stock-build "anchore/syft:v1.57.2" \
+            --candidate-syft ab-bins/candidate-syft-linux-amd64 \
+            --candidate-sha256 "${CAND_SHA}" \
+            --candidate-build "crashappsec/syft@${GITHUB_SHA}" \
+            --manifest test/determinism/manifest.json \
+            --fixtures test/determinism/testdata \
+            --output ab-results \
+            --budget "${SCAN_BUDGET}"
+
+      - name: Run deterministic anti-subterfuge evidence auditor
+        env:
+          SCAN_BUDGET: ${{ github.event.inputs.scan_budget || '50' }}
+        run: |
+          python3 ./scripts/audit-ab-evidence.py \
+            --result ab-results/result.json \
+            --min-budget "${SCAN_BUDGET}" \
+            --audit-json ci-artifacts/cataloger-audit-json/cataloger-audit.json \
+            --git-repo .
+
+      - name: Upload A/B evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: syft-ab-evidence
+          path: ab-results/result.json
           retention-days: 30

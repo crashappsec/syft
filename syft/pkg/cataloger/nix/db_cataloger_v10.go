@@ -148,7 +148,7 @@ func extractV10DBDerivationOutputs(db *sql.DB, packages map[int]*dbPackageEntry)
 	defer outputRows.Close()
 
 	pkgsByPath := make(map[string]*dbPackageEntry)
-	for _, p := range packages {
+	for _, p := range sortediter.Entries(packages) {
 		pkgsByPath[p.StorePath] = p
 	}
 

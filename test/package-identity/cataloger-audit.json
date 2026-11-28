@@ -1,10 +1,10 @@
 {
   "pattern": "./syft/pkg/cataloger/...",
   "packages_scanned": 61,
-  "total_map_ranges": 23,
+  "total_map_ranges": 22,
   "order_sensitive": 0,
   "annotated_safe": 0,
-  "order_independent": 23,
+  "order_independent": 22,
   "ecosystems": [
     {
       "ecosystem": "ai",
@@ -190,10 +190,10 @@
     },
     {
       "ecosystem": "nix",
-      "total_map_ranges": 3,
+      "total_map_ranges": 2,
       "order_sensitive": 0,
       "annotated_safe": 0,
-      "order_independent": 3
+      "order_independent": 2
     },
     {
       "ecosystem": "ocaml",
@@ -503,19 +503,6 @@
       "map_expr": "soi",
       "map_type": "map[int]*github.com/anchore/syft/syft/pkg/cataloger/internal/dotnet/pe.extractedSection",
       "signals": [],
-      "classification": "order_independent"
-    },
-    {
-      "ecosystem": "nix",
-      "package": "github.com/anchore/syft/syft/pkg/cataloger/nix",
-      "file": "syft/pkg/cataloger/nix/db_cataloger_v10.go",
-      "line": 151,
-      "function": "extractV10DBDerivationOutputs",
-      "map_expr": "packages",
-      "map_type": "map[int]*github.com/anchore/syft/syft/pkg/cataloger/nix.dbPackageEntry",
-      "signals": [
-        "index_write"
-      ],
       "classification": "order_independent"
     },
     {
