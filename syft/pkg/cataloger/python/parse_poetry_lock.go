@@ -8,6 +8,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -79,7 +80,7 @@ func (plp poetryLockParser) poetryLockPackages(ctx context.Context, reader file.
 
 	for i, p := range metadata.Packages {
 		dependencies := make(map[string][]poetryPackageDependency)
-		for pkgName, du := range p.DependenciesUnmarshal {
+		for pkgName, du := range sortediter.Entries(p.DependenciesUnmarshal) {
 			var (
 				single    string
 				singleObj poetryPackageDependency
@@ -135,7 +136,7 @@ func extractIndex(p poetryPackage) string {
 
 func extractPoetryDependencies(p poetryPackage) []pkg.PythonPoetryLockDependencyEntry {
 	var deps []pkg.PythonPoetryLockDependencyEntry
-	for name, dependencies := range p.Dependencies {
+	for name, dependencies := range sortediter.Entries(p.Dependencies) {
 		for _, d := range dependencies {
 			deps = append(deps, pkg.PythonPoetryLockDependencyEntry{
 				Name:    name,
@@ -153,7 +154,7 @@ func extractPoetryDependencies(p poetryPackage) []pkg.PythonPoetryLockDependency
 
 func extractPoetryExtras(p poetryPackage) []pkg.PythonPoetryLockExtraEntry {
 	var extras []pkg.PythonPoetryLockExtraEntry
-	for name, deps := range p.Extras {
+	for name, deps := range sortediter.Entries(p.Extras) {
 		extras = append(extras, pkg.PythonPoetryLockExtraEntry{
 			Name:         name,
 			Dependencies: deps,

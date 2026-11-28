@@ -1,0 +1,66 @@
+name: Deterministic Identity A/B Gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'crash/**'
+  workflow_dispatch:
+    inputs:
+      scan_budget:
+        description: 'Number of scans per case (50 for PR, 200 for release)'
+        required: false
+        default: '50'
+
+permissions:
+  contents: read
+
+jobs:
+  static-audit-and-unit:
+    name: Static Go-Map Audit & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run static Go AST map-iteration audit (fail on unverified)
+        run: |
+          go run ./scripts/audit-cataloger-maps.go \
+            -out test/package-identity/cataloger-audit.json \
+            --fail-on-unverified
+
+      - name: Compile ruleguard rules
+        run: go build -tags gorules ./test/rules
+
+      - name: Run cataloger unit tests
+        run: |
+          go test -short -race -tags=containers_image_openpgp,exclude_graphdriver_btrfs \
+            ./internal/sortediter \
+            ./syft/pkg \
+            ./syft/pkg/cataloger/...
+
+      - name: Build reproducible Linux AMD64 Syft binary
+        run: |
+          COMMIT=$(git rev-parse HEAD)
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+            -trimpath \
+            -tags=containers_image_openpgp,exclude_graphdriver_btrfs \
+            -ldflags "-w -s -extldflags '-static' -X main.version=v1.57.2-crash-deterministic -X main.gitCommit=${COMMIT}" \
+            -o dist/syft-linux-amd64 ./cmd/syft
+          sha256sum dist/syft-linux-amd64 | tee dist/syft-linux-amd64.sha256
+          go version -m dist/syft-linux-amd64 > dist/syft-linux-amd64.toolchain.txt
+
+      - name: Upload candidate binary and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: syft-candidate-linux-amd64
+          path: |
+            dist/syft-linux-amd64
+            dist/syft-linux-amd64.sha256
+            dist/syft-linux-amd64.toolchain.txt
+            test/package-identity/cataloger-audit.json
+          retention-days: 30

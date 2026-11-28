@@ -9,6 +9,7 @@ import (
 
 	"github.com/scylladb/go-set/strset"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
 )
@@ -34,7 +35,7 @@ type depsTarget struct {
 
 func (t depsTarget) nativePaths() *strset.Set {
 	results := strset.New()
-	for path := range t.Native {
+	for _, path := range sortediter.Keys(t.Native) {
 		results.Add(path)
 	}
 	return results
@@ -42,7 +43,7 @@ func (t depsTarget) nativePaths() *strset.Set {
 
 func (t depsTarget) compilePaths() map[string]string {
 	result := make(map[string]string)
-	for path := range t.Compile {
+	for _, path := range sortediter.Keys(t.Compile) {
 		trimmedPath := trimLibPrefix(path)
 		if _, exists := result[trimmedPath]; exists {
 			continue
@@ -54,7 +55,7 @@ func (t depsTarget) compilePaths() map[string]string {
 
 func (t depsTarget) resourcePaths() map[string]string {
 	result := make(map[string]string)
-	for path := range t.Resources {
+	for _, path := range sortediter.Keys(t.Resources) {
 		trimmedPath := trimLibPrefix(path)
 		if _, exists := result[trimmedPath]; exists {
 			continue
@@ -66,7 +67,7 @@ func (t depsTarget) resourcePaths() map[string]string {
 
 func (t depsTarget) runtimePaths() map[string]string {
 	result := make(map[string]string)
-	for path := range t.Runtime {
+	for _, path := range sortediter.Keys(t.Runtime) {
 		trimmedPath := trimLibPrefix(path)
 		if _, exists := result[trimmedPath]; exists {
 			continue
@@ -125,7 +126,7 @@ func (l *logicalDepsJSONPackage) dependencyNameVersions() []string {
 	}
 	results := strset.New()
 	for _, t := range l.Targets {
-		for name, version := range t.Dependencies {
+		for name, version := range sortediter.Entries(t.Dependencies) {
 			results.Add(createNameAndVersion(name, version))
 		}
 	}
@@ -168,7 +169,7 @@ func (l logicalDepsJSON) RootPackage() (logicalDepsJSONPackage, bool) {
 
 	// iterate over the map to find the root package. If we don't find the root package, that's ok! We still want to
 	// get all of the packages that are defined in this deps.json file.
-	for _, p := range l.PackagesByNameVersion {
+	for _, p := range sortediter.Entries(l.PackagesByNameVersion) {
 		name, _ := extractNameAndVersion(p.NameVersion)
 		// there can be multiple projects defined in a deps.json and only by convention is the root project the same name as the deps.json file
 		// however there are other configurations that can lead to differences (e.g. "tool_fsc" vs "fsc.deps.json").
@@ -211,8 +212,8 @@ func getLogicalDepsJSON(deps depsJSON, lm *libmanJSON) logicalDepsJSON {
 	packageMap := make(map[string]*logicalDepsJSONPackage)
 	nameVersions := strset.New()
 
-	for _, targets := range deps.Targets {
-		for libName, target := range targets {
+	for _, targets := range sortediter.Entries(deps.Targets) {
+		for libName, target := range sortediter.Entries(targets) {
 			_, exists := packageMap[libName]
 			if exists {
 				// merge this with existing targets (multiple targets can exist for the same library)
@@ -247,7 +248,7 @@ func getLogicalDepsJSON(deps depsJSON, lm *libmanJSON) logicalDepsJSON {
 	}
 	packages := make(map[string]logicalDepsJSONPackage)
 	var bundlingDetected bool
-	for _, p := range packageMap {
+	for _, p := range sortediter.Entries(packageMap) {
 		name := strings.Split(p.NameVersion, "/")[0]
 		if !bundlingDetected && knownBundlers.Has(name) {
 			bundlingDetected = true
@@ -271,7 +272,7 @@ func mergeMaps(m1, m2 map[string]string) map[string]string {
 	if m1 == nil {
 		m1 = make(map[string]string)
 	}
-	for k, v := range m2 {
+	for k, v := range sortediter.Entries(m2) {
 		if _, exists := m1[k]; !exists {
 			m1[k] = v
 		}

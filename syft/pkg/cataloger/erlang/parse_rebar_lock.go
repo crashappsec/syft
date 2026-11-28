@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -92,7 +93,7 @@ func parseRebarLock(_ context.Context, _ file.Resolver, _ *generic.Environment, 
 	}
 
 	var packages []pkg.Package
-	for _, p := range pkgMap {
+	for _, p := range sortediter.Entries(pkgMap) {
 		p.SetID()
 		packages = append(packages, *p)
 	}

@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
-	"sort"
 	"strings"
 
 	"github.com/anchore/packageurl-go"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -33,11 +33,7 @@ func parseComponentsJSON(_ context.Context, _ file.Resolver, _ *generic.Environm
 
 	var pkgs []pkg.Package
 
-	names := make([]string, 0, len(components))
-	for name := range components {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := sortediter.Keys(components)
 
 	for _, name := range names {
 		entry := components[name]

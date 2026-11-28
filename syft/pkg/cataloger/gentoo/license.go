@@ -11,6 +11,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 )
 
@@ -188,7 +189,7 @@ func parseLicenseGroups(reader io.Reader) (map[string][]string, error) {
 
 	// next process each group to expand nested references
 	expanded := make(map[string][]string)
-	for groupName := range rawGroups {
+	for _, groupName := range sortediter.Keys(rawGroups) {
 		if _, err := expandLicenses(groupName, rawGroups, expanded, make(map[string]bool)); err != nil {
 			return nil, err
 		}

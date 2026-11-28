@@ -14,6 +14,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/relationship"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -115,7 +116,7 @@ func (c depsBinaryCataloger) Catalog(_ context.Context, resolver file.Resolver) 
 	}
 
 	// if we found any runtime DLLs we ignored, then make packages for each version found
-	for version, locs := range runtimes {
+	for version, locs := range sortediter.Entries(runtimes) {
 		if len(locs) == 0 || existingRuntimeVersions.Has(version) {
 			continue
 		}
@@ -226,7 +227,7 @@ func attachAssociatedExecutables(dep *logicalDepsJSON, pe logicalPE) bool {
 	relativeDllPath := strings.TrimPrefix(strings.TrimPrefix(pe.Location.LocalPath(), appDir), "/")
 
 	var found bool
-	for key, p := range dep.PackagesByNameVersion {
+	for key, p := range sortediter.Entries(dep.PackagesByNameVersion) {
 		if targetPath, ok := p.RuntimePathsByRelativeDLLPath[relativeDllPath]; ok {
 			pe.TargetPath = targetPath
 			p.Executables = append(p.Executables, pe)
@@ -366,7 +367,7 @@ func packagesFromLogicalDepsJSON(doc logicalDepsJSON, config CatalogerConfig) (*
 // dependency relationships, jumping over the skipped packages.
 func relationshipsFromLogicalDepsJSON(doc logicalDepsJSON, pkgMap map[string]pkg.Package, skipped map[string]logicalDepsJSONPackage) []artifact.Relationship {
 	var relationships []artifact.Relationship
-	for _, lp := range doc.PackagesByNameVersion {
+	for _, lp := range sortediter.Entries(doc.PackagesByNameVersion) {
 		if lp.Targets == nil {
 			continue
 		}

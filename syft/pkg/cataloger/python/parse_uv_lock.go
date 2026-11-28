@@ -12,6 +12,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -101,13 +102,14 @@ func (ulp uvLockParser) parseUvLock(ctx context.Context, _ file.Resolver, _ *gen
 }
 
 func extractUvIndex(p uvPackage) string {
-	// This is a map, but there should only be one key, value pair
-	var rvalue string
-	for _, value := range p.Source {
-		rvalue = value
+	keys := sortediter.Keys(p.Source)
+	if len(keys) == 0 {
+		return ""
 	}
-
-	return rvalue
+	if reg, ok := p.Source["registry"]; ok {
+		return reg
+	}
+	return p.Source[keys[0]]
 }
 
 func extractUvDependencies(p uvPackage) []pkg.PythonUvLockDependencyEntry {
@@ -127,7 +129,7 @@ func extractUvDependencies(p uvPackage) []pkg.PythonUvLockDependencyEntry {
 
 func extractUvExtras(p uvPackage) []pkg.PythonUvLockExtraEntry {
 	var extras []pkg.PythonUvLockExtraEntry
-	for name, depsStruct := range p.OptionalDependencies {
+	for name, depsStruct := range sortediter.Entries(p.OptionalDependencies) {
 		var extraDeps []string
 		for _, deps := range depsStruct {
 			extraDeps = append(extraDeps, deps.Name)

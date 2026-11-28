@@ -12,6 +12,7 @@ import (
 
 	"github.com/cespare/xxhash/v2"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/pkg"
 )
 
@@ -66,7 +67,7 @@ func readSafeTensorsHeader(r io.Reader) (*safeTensorsHeader, error) {
 	}
 
 	h := &safeTensorsHeader{tensors: make(map[string]safeTensorsEntry, len(raw))}
-	for key, val := range raw {
+	for key, val := range sortediter.Entries(raw) {
 		if key == "__metadata__" {
 			if err := json.Unmarshal(val, &h.metadata); err != nil {
 				return nil, fmt.Errorf("failed to decode __metadata__: %w", err)
@@ -157,7 +158,7 @@ func (h *safeTensorsHeader) metadataHash() string {
 		Shape []int64 `json:"shape"`
 	}
 	entries := make([]logicalEntry, 0, len(h.tensors))
-	for name, t := range h.tensors {
+	for name, t := range sortediter.Entries(h.tensors) {
 		entries = append(entries, logicalEntry{Name: name, DType: t.DType, Shape: t.Shape})
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name < entries[j].Name })
@@ -180,11 +181,7 @@ func userMetadataKeyValues(m map[string]string) pkg.KeyValues {
 	if len(m) == 0 {
 		return nil
 	}
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
+	keys := sortediter.Keys(m)
 	out := make(pkg.KeyValues, 0, len(keys))
 	for _, k := range keys {
 		out = append(out, pkg.KeyValue{Key: k, Value: m[k]})

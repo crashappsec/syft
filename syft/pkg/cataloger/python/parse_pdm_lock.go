@@ -7,6 +7,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -181,7 +182,7 @@ func (plp pdmLockParser) parsePdmLock(ctx context.Context, _ file.Resolver, _ *g
 
 	// Merge package groups and create packages
 	var pkgs []pkg.Package
-	for _, group := range packageGroups {
+	for _, group := range sortediter.Entries(packageGroups) {
 		if len(group) == 0 {
 			continue
 		}

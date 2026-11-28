@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -84,7 +85,7 @@ func (a genericPackageLockAdapter) parsePackageLock(ctx context.Context, resolve
 	}
 
 	if lock.LockfileVersion == 2 || lock.LockfileVersion == 3 {
-		for name, pkgMeta := range lock.Packages {
+		for name, pkgMeta := range sortediter.Entries(lock.Packages) {
 			if name == "" {
 				if pkgMeta.Name == "" {
 					continue
@@ -118,7 +119,7 @@ func (a genericPackageLockAdapter) packageLockV1Packages(ctx context.Context, re
 
 	var walk func(map[string]lockDependency)
 	walk = func(dependencies map[string]lockDependency) {
-		for name, pkgMeta := range dependencies {
+		for name, pkgMeta := range sortediter.Entries(dependencies) {
 			// Skipping a dev-only dependency also skips its dev-only subtree.
 			if !a.cfg.IncludeDevDependencies && pkgMeta.Dev {
 				continue

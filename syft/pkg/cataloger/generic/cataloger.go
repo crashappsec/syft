@@ -200,12 +200,22 @@ func (c *Cataloger) Catalog(ctx context.Context, resolver file.Resolver) ([]pkg.
 		env.LinuxRelease = linux.IdentifyRelease(resolver)
 	}
 
+	type indexedRequest struct {
+		idx int
+		req request
+	}
+	indexed := make([]indexedRequest, len(requests))
+	for i, req := range requests {
+		indexed[i] = indexedRequest{idx: i, req: req}
+	}
+
 	type result struct {
 		pkgs []pkg.Package
 		rels []artifact.Relationship
 	}
-	errs := sync.Collect(&ctx, cataloging.ExecutorFile, sync.ToSeq(requests), func(req request) (result, error) {
-		location, parser := req.Location, req.Parser
+	results := make([]result, len(requests))
+	errs := sync.Collect(&ctx, cataloging.ExecutorFile, sync.ToSeq(indexed), func(ir indexedRequest) (result, error) {
+		location, parser := ir.req.Location, ir.req.Parser
 
 		log.WithFields("path", location.FullNestedPath()).Trace("parsing file contents")
 
@@ -215,13 +225,17 @@ func (c *Cataloger) Catalog(ctx context.Context, resolver file.Resolver) ([]pkg.
 			err = unknown.New(location, err)
 		}
 		return result{discoveredPackages, discoveredRelationships}, err
-	}, func(_ request, res result) {
+	}, func(ir indexedRequest, res result) {
+		results[ir.idx] = res
+	})
+	for _, res := range results {
 		for _, p := range res.pkgs {
 			p.FoundBy = c.upstreamCataloger
 			packages = append(packages, p)
 		}
 		relationships = append(relationships, res.rels...)
-	})
+	}
+	pkg.Sort(packages)
 	return c.process(ctx, resolver, packages, relationships, errs)
 }
 

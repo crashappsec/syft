@@ -1,0 +1,572 @@
+{
+  "pattern": "./syft/pkg/cataloger/...",
+  "packages_scanned": 61,
+  "total_map_ranges": 23,
+  "order_sensitive": 0,
+  "annotated_safe": 0,
+  "order_independent": 23,
+  "ecosystems": [
+    {
+      "ecosystem": "ai",
+      "total_map_ranges": 2,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 2
+    },
+    {
+      "ecosystem": "alpine",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "apple",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "arch",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "binary",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "bitnami",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "common",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "conda",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "cpp",
+      "total_map_ranges": 1,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 1
+    },
+    {
+      "ecosystem": "dart",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "debian",
+      "total_map_ranges": 2,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 2
+    },
+    {
+      "ecosystem": "dotnet",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "elixir",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "erlang",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "generic",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "gentoo",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "github.com",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "githubactions",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "golang",
+      "total_map_ranges": 5,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 5
+    },
+    {
+      "ecosystem": "haskell",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "homebrew",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "internal",
+      "total_map_ranges": 8,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 8
+    },
+    {
+      "ecosystem": "java",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "javascript",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "kernel",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "lua",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "nix",
+      "total_map_ranges": 3,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 3
+    },
+    {
+      "ecosystem": "ocaml",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "perl",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "php",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "prolog",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "python",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "r",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "redhat",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "ruby",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "rust",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "sbom",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "snap",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "swift",
+      "total_map_ranges": 1,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 1
+    },
+    {
+      "ecosystem": "terraform",
+      "total_map_ranges": 0,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 0
+    },
+    {
+      "ecosystem": "wordpress",
+      "total_map_ranges": 1,
+      "order_sensitive": 0,
+      "annotated_safe": 0,
+      "order_independent": 1
+    }
+  ],
+  "findings": [
+    {
+      "ecosystem": "ai",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/ai",
+      "file": "syft/pkg/cataloger/ai/parse_safetensors.go",
+      "line": 107,
+      "function": "*safeTensorsHeader.parameterStats",
+      "map_expr": "h.tensors",
+      "map_type": "map[string]github.com/anchore/syft/syft/pkg/cataloger/ai.safeTensorsEntry",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "ai",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/ai",
+      "file": "syft/pkg/cataloger/ai/parse_safetensors.go",
+      "line": 116,
+      "function": "*safeTensorsHeader.parameterStats",
+      "map_expr": "sizeByDType",
+      "map_type": "map[string]uint64",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "cpp",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/cpp/internal/vcpkg",
+      "file": "syft/pkg/cataloger/cpp/internal/vcpkg/resolver.go",
+      "line": 603,
+      "function": "*Resolver.getManifestFromFilesystem",
+      "map_expr": "baselineMatch",
+      "map_type": "map[string]any",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "debian",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/debian",
+      "file": "syft/pkg/cataloger/debian/status_dir_processor.go",
+      "line": 43,
+      "function": "mergeStatusDirDuplicates",
+      "map_expr": "groupDpkgEntries(pkgs)",
+      "map_type": "map[github.com/anchore/syft/syft/pkg/cataloger/debian.dpkgEntryKey]*github.com/anchore/syft/syft/pkg/cataloger/debian.dpkgEntry",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "debian",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/debian",
+      "file": "syft/pkg/cataloger/debian/status_dir_processor.go",
+      "line": 123,
+      "function": "followMergedPackages",
+      "map_expr": "mergedInto",
+      "map_type": "map[int]github.com/anchore/syft/syft/pkg.Package",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "golang",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/golang",
+      "file": "syft/pkg/cataloger/golang/parse_go_binary.go",
+      "line": 86,
+      "function": "*goBinaryCataloger.recordStdlibSymbols",
+      "map_expr": "symbols",
+      "map_type": "map[string][]string",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "golang",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/golang",
+      "file": "syft/pkg/cataloger/golang/parse_go_binary.go",
+      "line": 108,
+      "function": "cloneSymbolGroups",
+      "map_expr": "groups",
+      "map_type": "map[string][]string",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "golang",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/golang",
+      "file": "syft/pkg/cataloger/golang/symbol_selector.go",
+      "line": 104,
+      "function": "symbolSelector.filter",
+      "map_expr": "byModule",
+      "map_type": "map[string]map[string][]string",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "golang",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/golang",
+      "file": "syft/pkg/cataloger/golang/symbols.go",
+      "line": 382,
+      "function": "moduleSymbols",
+      "map_expr": "results",
+      "map_type": "map[string]map[string][]string",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "golang",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/golang",
+      "file": "syft/pkg/cataloger/golang/symbols.go",
+      "line": 430,
+      "function": "sortCompactGroups",
+      "map_expr": "groups",
+      "map_type": "map[string][]string",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/binutils",
+      "file": "syft/pkg/cataloger/internal/binutils/classifier.go",
+      "line": 172,
+      "function": "FileNameTemplateVersionMatcher",
+      "map_expr": "filepathNamedGroupValues",
+      "map_type": "map[string]string",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/apk.go",
+      "line": 96,
+      "function": "candidateVendorsForAPK",
+      "map_expr": "vendors",
+      "map_type": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate.fieldCandidateSet",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/apk.go",
+      "line": 126,
+      "function": "candidateProductsForAPK",
+      "map_expr": "products",
+      "map_type": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate.fieldCandidateSet",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/dotnet.go",
+      "line": 15,
+      "function": "candidateProductsForDotnet",
+      "map_expr": "m.Executables",
+      "map_type": "map[string]github.com/anchore/syft/syft/pkg.DotnetPortableExecutableEntry",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/dotnet.go",
+      "line": 71,
+      "function": "candidateVendorsForDotnet",
+      "map_expr": "m.Executables",
+      "map_type": "map[string]github.com/anchore/syft/syft/pkg.DotnetPortableExecutableEntry",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/field_candidate.go",
+      "line": 63,
+      "function": "fieldCandidateSet.removeWhere",
+      "map_expr": "s",
+      "map_type": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate.fieldCandidateSet",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate",
+      "file": "syft/pkg/cataloger/internal/cpegenerate/field_candidate.go",
+      "line": 71,
+      "function": "fieldCandidateSet.clear",
+      "map_expr": "s",
+      "map_type": "github.com/anchore/syft/syft/pkg/cataloger/internal/cpegenerate.fieldCandidateSet",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "internal",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/internal/dotnet/pe",
+      "file": "syft/pkg/cataloger/internal/dotnet/pe/pe.go",
+      "line": 357,
+      "function": "parsePEFile",
+      "map_expr": "soi",
+      "map_type": "map[int]*github.com/anchore/syft/syft/pkg/cataloger/internal/dotnet/pe.extractedSection",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "nix",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/nix",
+      "file": "syft/pkg/cataloger/nix/db_cataloger_v10.go",
+      "line": 151,
+      "function": "extractV10DBDerivationOutputs",
+      "map_expr": "packages",
+      "map_type": "map[int]*github.com/anchore/syft/syft/pkg/cataloger/nix.dbPackageEntry",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "nix",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/nix",
+      "file": "syft/pkg/cataloger/nix/db_cataloger_v10.go",
+      "line": 176,
+      "function": "finalizeV10DBResults",
+      "map_expr": "packageEntries",
+      "map_type": "map[int]*github.com/anchore/syft/syft/pkg/cataloger/nix.dbPackageEntry",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "nix",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/nix",
+      "file": "syft/pkg/cataloger/nix/derivation.go",
+      "line": 65,
+      "function": "*derivations.add",
+      "map_expr": "df.Outputs",
+      "map_type": "map[string]*github.com/nix-community/go-nix/pkg/derivation.Output",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "swift",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/swift",
+      "file": "syft/pkg/cataloger/swift/parse_podfile_lock.go",
+      "line": 41,
+      "function": "parsePodfileLock",
+      "map_expr": "v",
+      "map_type": "map[string]any",
+      "signals": [],
+      "classification": "order_independent"
+    },
+    {
+      "ecosystem": "wordpress",
+      "package": "github.com/anchore/syft/syft/pkg/cataloger/wordpress",
+      "file": "syft/pkg/cataloger/wordpress/parse_plugin.go",
+      "line": 102,
+      "function": "extractFields",
+      "map_expr": "patterns",
+      "map_type": "map[string]*regexp.Regexp",
+      "signals": [
+        "index_write"
+      ],
+      "classification": "order_independent"
+    }
+  ]
+}

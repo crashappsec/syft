@@ -152,3 +152,18 @@ func noUnboundedELFParsers(m dsl.Matcher) {
 		Where(!(m.File().Name.Matches(`scan_binary\.go$`) && m.File().PkgPath.Matches(`/syft/pkg/cataloger/golang$`))).
 		Report("do not call buildinfo.Read/goversion.ReadExeFromReader directly; route through the bounded wrappers in the golang cataloger (readBuildInfo, getCryptoInformation), or gate the reader with elfutil.CheckSectionNameTable/elfutil.CheckAllSections first")
 }
+
+// nolint:unused
+func noUnguardedMapRangeInCatalogers(m dsl.Matcher) {
+	// Go map iteration order is randomized per execution. Catalogers must iterate maps
+	// deterministically via internal/sortediter (or slices.Sorted(maps.Keys(...))) to prevent
+	// nondeterministic package exclusion, relationship drift, or ID instability.
+	m.Match(
+		`for $_, $_ := range $x { $*_ }`,
+		`for $_ := range $x { $*_ }`,
+	).
+		Where(m.File().PkgPath.Matches(`/syft/pkg/cataloger/`) &&
+			!m.File().Name.Matches(`_test\.go$`) &&
+			m["x"].Type.Underlying().Is(`map[$k]$v`)).
+		Report("do not range directly over Go maps in catalogers; use internal/sortediter.Entries or internal/sortediter.Keys for deterministic ordering")
+}

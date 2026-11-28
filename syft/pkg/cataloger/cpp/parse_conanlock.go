@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -61,12 +62,22 @@ func parseConanLock(_ context.Context, _ file.Resolver, _ *generic.Environment, 
 	pkgs = append(pkgs, v1Pkgs...)
 	pkgs = append(pkgs, v2Pkgs...)
 
+	seenRel := map[string]struct{}{}
 	for _, p := range pkgs {
 		requires := parsedPkgRequires[p.ID()]
 		for _, r := range requires {
+			depPkg, ok := indexToPkgMap[r]
+			if !ok {
+				continue
+			}
+			relKey := string(depPkg.ID()) + "->" + string(p.ID())
+			if _, exists := seenRel[relKey]; exists {
+				continue
+			}
+			seenRel[relKey] = struct{}{}
 			// this is a pkg that package "p" depends on... make a relationship
 			relationships = append(relationships, artifact.Relationship{
-				From: indexToPkgMap[r],
+				From: depPkg,
 				To:   p,
 				Type: artifact.DependencyOfRelationship,
 			})
@@ -79,7 +90,7 @@ func parseConanLock(_ context.Context, _ file.Resolver, _ *generic.Environment, 
 // handleConanLockV1 handles the parsing of conan lock v1 files (aka v0.4)
 func handleConanLockV1(cl conanLock, reader file.LocationReadCloser, parsedPkgRequires map[artifact.ID][]string, indexToPkgMap map[string]pkg.Package) []pkg.Package {
 	var pkgs []pkg.Package
-	for idx, node := range cl.GraphLock.Nodes {
+	for idx, node := range sortediter.Entries(cl.GraphLock.Nodes) {
 		metadata := pkg.ConanV1LockEntry{
 			Ref:       node.Ref,
 			Options:   parseOptions(node.Options),
@@ -97,7 +108,7 @@ func handleConanLockV1(cl conanLock, reader file.LocationReadCloser, parsedPkgRe
 		if p != nil {
 			pk := *p
 			pkgs = append(pkgs, pk)
-			parsedPkgRequires[pk.ID()] = node.Requires
+			parsedPkgRequires[pk.ID()] = append(parsedPkgRequires[pk.ID()], node.Requires...)
 			indexToPkgMap[idx] = pk
 		}
 	}

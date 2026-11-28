@@ -10,6 +10,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -69,7 +70,7 @@ func parsePubspecLock(_ context.Context, _ file.Resolver, _ *generic.Environment
 	}
 
 	var names []string
-	for name, pkg := range p.Packages {
+	for name, pkg := range sortediter.Entries(p.Packages) {
 		if pkg.Source == "sdk" && pkg.Version == "0.0.0" {
 			// Packages that are delivered as part of an SDK (e.g. Flutter) have their
 			// version set to "0.0.0" in the package definition. The actual version

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/anchore/packageurl-go"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -58,7 +59,7 @@ func (a genericDenoLockAdapter) parseDenoLock(_ context.Context, _ file.Resolver
 		}
 	}
 
-	for nameVersion, pkgMeta := range lock.Jsr {
+	for nameVersion, pkgMeta := range sortediter.Entries(lock.Jsr) {
 		name, version := parseDenoJsrNameVersion(nameVersion)
 		if name == "" || version == "" {
 			continue
@@ -66,7 +67,7 @@ func (a genericDenoLockAdapter) parseDenoLock(_ context.Context, _ file.Resolver
 		pkgs = append(pkgs, newDenoJsrPackage(reader.Location, name, version, pkgMeta))
 	}
 
-	for nameVersion, pkgMeta := range lock.Npm {
+	for nameVersion, pkgMeta := range sortediter.Entries(lock.Npm) {
 		name, version := parseDenoNpmNameVersion(nameVersion)
 		if name == "" || version == "" {
 			continue
@@ -74,7 +75,7 @@ func (a genericDenoLockAdapter) parseDenoLock(_ context.Context, _ file.Resolver
 		pkgs = append(pkgs, newDenoNpmPackage(reader.Location, name, version, pkgMeta))
 	}
 
-	for rawURL, integrity := range lock.Remote {
+	for rawURL, integrity := range sortediter.Entries(lock.Remote) {
 		name, version := parseDenoRemoteURL(rawURL)
 		if name == "" {
 			continue

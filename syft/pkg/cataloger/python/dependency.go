@@ -9,6 +9,7 @@ import (
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
 	"github.com/anchore/syft/internal/relationship"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -212,10 +213,7 @@ func wheelEggRelationships(ctx context.Context, resolver file.Resolver, pkgs []p
 		pkgsBySitePackageAndName[sitePackagesDir][p.Name] = p
 	}
 
-	var sitePackagesDirs []string
-	for site := range pkgsBySitePackageAndName {
-		sitePackagesDirs = append(sitePackagesDirs, site)
-	}
+	sitePackagesDirs := sortediter.Keys(pkgsBySitePackageAndName)
 
 	venvs, globalSitePackages, err := findVirtualEnvs(ctx, resolver, sitePackagesDirs)
 	if err != nil {
@@ -274,7 +272,7 @@ func collectPackages(pkgsBySitePackageAndName map[string]map[string]pkg.Package,
 	pkgByName := make(map[string]struct{})
 	var pkgs []pkg.Package
 	for _, site := range sites {
-		for name, p := range pkgsBySitePackageAndName[site] {
+		for name, p := range sortediter.Entries(pkgsBySitePackageAndName[site]) {
 			if _, ok := pkgByName[name]; !ok {
 				pkgByName[name] = struct{}{}
 				pkgs = append(pkgs, p)

@@ -9,6 +9,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 )
 
@@ -162,12 +163,12 @@ func decode(resolver file.Resolver, location file.Location, into func(io.Reader,
 func (m *cpanMeta) prereqModules() []string {
 	var modules []string
 	for _, phase := range []string{"runtime", "build"} {
-		for module := range m.Prereqs[phase]["requires"] {
+		for _, module := range sortediter.Keys(m.Prereqs[phase]["requires"]) {
 			modules = append(modules, module)
 		}
 	}
 	for _, flat := range []map[string]scalar{m.Requires, m.BuildRequires} {
-		for module := range flat {
+		for _, module := range sortediter.Keys(flat) {
 			modules = append(modules, module)
 		}
 	}

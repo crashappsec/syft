@@ -11,6 +11,7 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -79,7 +80,7 @@ func (c storeCataloger) finalizeStorePackages(ctx context.Context, resolver file
 	}
 
 	var relationships []artifact.Relationship
-	for storePath, p := range pkgByStorePath {
+	for storePath, p := range sortediter.Entries(pkgByStorePath) {
 		deps := drvs.findDependencies(storePath)
 		for _, dep := range deps {
 			if depPkg, ok := pkgByStorePath[dep]; ok {

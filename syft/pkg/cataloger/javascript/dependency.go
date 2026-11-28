@@ -6,6 +6,7 @@ import (
 
 	"github.com/anchore/packageurl-go"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/pkg"
 	"github.com/anchore/syft/syft/pkg/cataloger/internal/dependency"
 )
@@ -21,7 +22,7 @@ func packageLockDependencySpecifier(p pkg.Package) dependency.Specification {
 
 	var requires []string
 
-	for name, dependencySpecifier := range meta.Dependencies {
+	for name, dependencySpecifier := range sortediter.Entries(meta.Dependencies) {
 		purl, err := packageurl.FromString(strings.ReplaceAll(dependencySpecifier, "npm:", "pkg:npm/"))
 		if err == nil {
 			// if the package url is valid, include the name from the package url since this is likely an alias
@@ -51,7 +52,7 @@ func pnpmLockDependencySpecifier(p pkg.Package) dependency.Specification {
 
 	var requires []string
 
-	for name := range meta.Dependencies {
+	for _, name := range sortediter.Keys(meta.Dependencies) {
 		requires = append(requires, name)
 	}
 	return dependency.Specification{
@@ -73,7 +74,7 @@ func yarnLockDependencySpecifier(p pkg.Package) dependency.Specification {
 
 	var requires []string
 
-	for name := range meta.Dependencies {
+	for _, name := range sortediter.Keys(meta.Dependencies) {
 		requires = append(requires, name)
 	}
 	return dependency.Specification{
@@ -95,10 +96,10 @@ func bunLockDependencySpecifier(p pkg.Package) dependency.Specification {
 
 	var requires []string
 
-	for name := range meta.Dependencies {
+	for _, name := range sortediter.Keys(meta.Dependencies) {
 		requires = append(requires, name)
 	}
-	for name := range meta.OptionalDependencies {
+	for _, name := range sortediter.Keys(meta.OptionalDependencies) {
 		requires = append(requires, name)
 	}
 	return dependency.Specification{

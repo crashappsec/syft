@@ -7,6 +7,7 @@ import (
 	"github.com/nix-community/go-nix/pkg/derivation"
 
 	"github.com/anchore/syft/internal"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 )
 
@@ -86,7 +87,7 @@ func (c *derivations) findDerivationForOutputPath(outputPath string) *derivation
 func (c *derivations) findDependencies(p string) []string {
 	if d, ok := c.derivationsByDrvPath[p]; ok {
 		var deps []string
-		for drvPath, names := range d.InputDerivations {
+		for drvPath, names := range sortediter.Entries(d.InputDerivations) {
 			if len(names) == 0 {
 				continue
 			}

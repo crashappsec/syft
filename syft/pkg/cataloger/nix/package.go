@@ -5,6 +5,7 @@ import (
 	"sort"
 
 	"github.com/anchore/packageurl-go"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
 )
@@ -82,7 +83,7 @@ func newDerivation(df *derivationFile) pkg.NixDerivation {
 	}
 
 	var inputDerivations []pkg.NixDerivationReference
-	for drvPath, names := range df.InputDerivations {
+	for drvPath, names := range sortediter.Entries(df.InputDerivations) {
 		sort.Strings(names)
 		inputDerivations = append(inputDerivations, pkg.NixDerivationReference{
 			Path:    drvPath,

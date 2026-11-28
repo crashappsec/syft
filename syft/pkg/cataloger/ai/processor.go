@@ -3,9 +3,9 @@ package ai
 import (
 	"context"
 	"path"
-	"sort"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -81,11 +81,7 @@ func mergeDirModels(ctx context.Context, resolver file.Resolver, pkgs []pkg.Pack
 	groups := groupByParentDir(pkgs)
 
 	// deterministic iteration order so the SBOM doesn't depend on map order
-	dirs := make([]string, 0, len(groups))
-	for dir := range groups {
-		dirs = append(dirs, dir)
-	}
-	sort.Strings(dirs)
+	dirs := sortediter.Keys(groups)
 
 	var out []pkg.Package
 	for _, dir := range dirs {

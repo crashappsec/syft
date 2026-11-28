@@ -2,6 +2,7 @@ package binary
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -10,6 +11,7 @@ import (
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
 	"github.com/anchore/syft/internal/mimetype"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -80,7 +82,18 @@ func (c *elfPackageCataloger) Catalog(ctx context.Context, resolver file.Resolve
 	// we do this in a second pass since it is possible that we have multiple ELF binaries with the same name and version
 	// which means the set of binaries collectively represent a single logical package.
 	var pkgs []pkg.Package
-	for _, notes := range notesByLocation {
+	for _, notes := range sortediter.EntriesFunc(notesByLocation, func(a, b elfPackageKey) int {
+		if c := cmp.Compare(a.Name, b.Name); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(a.Version, b.Version); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(a.PURL, b.PURL); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.CPE, b.CPE)
+	}) {
 		noteLocations := file.NewLocationSet()
 		for _, note := range notes {
 			noteLocations.Add(note.Location.WithAnnotation(pkg.EvidenceAnnotationKey, pkg.PrimaryEvidenceAnnotation))

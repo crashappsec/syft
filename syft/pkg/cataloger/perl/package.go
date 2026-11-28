@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/anchore/packageurl-go"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
 )
@@ -64,7 +65,7 @@ func modulesFromProvides(provides map[string]providesEntry) []pkg.CpanModule {
 	}
 
 	modules := make([]pkg.CpanModule, 0, len(provides))
-	for name, entry := range provides {
+	for name, entry := range sortediter.Entries(provides) {
 		modules = append(modules, pkg.CpanModule{Name: name, Version: string(entry.Version)})
 	}
 

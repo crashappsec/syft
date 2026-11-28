@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/anchore/syft/internal"
+	"github.com/anchore/syft/internal/sortediter"
 )
 
 var (
@@ -28,7 +29,7 @@ var (
 func candidateVendorsFromURL(url string) fieldCandidateSet {
 	vendors := newFieldCandidateSet()
 
-	for urlPrefix, additionalVendors := range urlPrefixToVendors {
+	for urlPrefix, additionalVendors := range sortediter.Entries(urlPrefixToVendors) {
 		if strings.HasPrefix(url, urlPrefix) {
 			for _, v := range additionalVendors {
 				vendors.add(fieldCandidate{

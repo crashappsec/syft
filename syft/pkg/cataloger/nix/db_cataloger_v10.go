@@ -9,6 +9,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/tmpdir"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -234,7 +235,7 @@ func finalizeV10DBResults(db *sql.DB, packageEntries map[int]*dbPackageEntry, ca
 	}
 
 	var pkgs []pkg.Package
-	for _, p := range syftPackages {
+	for _, p := range sortediter.Entries(syftPackages) {
 		pkgs = append(pkgs, p)
 	}
 

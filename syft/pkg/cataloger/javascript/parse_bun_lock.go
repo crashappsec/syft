@@ -12,6 +12,7 @@ import (
 	"github.com/tailscale/hujson"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -89,15 +90,15 @@ func (a genericBunLockAdapter) parseBunLock(ctx context.Context, resolver file.R
 
 	// Collect dev dependencies from all workspaces
 	devDeps := make(map[string]bool)
-	for _, workspace := range lockfile.Workspaces {
-		for devDepName := range workspace.DevDependencies {
+	for _, workspace := range sortediter.Entries(lockfile.Workspaces) {
+		for _, devDepName := range sortediter.Keys(workspace.DevDependencies) {
 			devDeps[devDepName] = true
 		}
 	}
 
 	// Determine dev-only packages
 	prodDeps := make(map[string]string)
-	for _, workspace := range lockfile.Workspaces {
+	for _, workspace := range sortediter.Entries(lockfile.Workspaces) {
 		maps.Copy(prodDeps, workspace.Dependencies)
 	}
 
@@ -119,7 +120,7 @@ func (a genericBunLockAdapter) parseBunLock(ctx context.Context, resolver file.R
 func parseBunLockPackages(lockfile bunLockfile) []bunPackage {
 	packages := make([]bunPackage, 0, len(lockfile.Packages))
 
-	for pkgName, pkgData := range lockfile.Packages {
+	for pkgName, pkgData := range sortediter.Entries(lockfile.Packages) {
 		var pkgArray []json.RawMessage
 		if err := json.Unmarshal(pkgData, &pkgArray); err != nil {
 			log.WithFields("package", pkgName, "error", err).Trace("unable to parse bun.lock package entry")
@@ -238,17 +239,16 @@ func parseBunPackageIdentifier(identifier string) (name, version string, ok bool
 }
 
 func findDevOnlyBunPkgs(bunPkgs []bunPackage, prodDeps map[string]string, devDeps map[string]bool) map[string]bool {
-	// Build a simplified dependency graph
+	// Build a dependency graph unioning edges across all versions of each package name
+	// so multi-version entries cannot overwrite each other's transitive reachability.
 	depGraph := make(map[string][]string)
 	for _, p := range bunPkgs {
-		var deps []string
-		for depName := range p.Metadata.Dependencies {
-			deps = append(deps, depName)
+		for _, depName := range sortediter.Keys(p.Metadata.Dependencies) {
+			depGraph[p.Name] = append(depGraph[p.Name], depName)
 		}
-		for depName := range p.Metadata.OptionalDependencies {
-			deps = append(deps, depName)
+		for _, depName := range sortediter.Keys(p.Metadata.OptionalDependencies) {
+			depGraph[p.Name] = append(depGraph[p.Name], depName)
 		}
-		depGraph[p.Name] = deps
 	}
 
 	// Find all packages reachable from production dependencies
@@ -264,7 +264,7 @@ func findDevOnlyBunPkgs(bunPkgs []bunPackage, prodDeps map[string]string, devDep
 		}
 	}
 
-	for prodDep := range prodDeps {
+	for _, prodDep := range sortediter.Keys(prodDeps) {
 		visitProd(prodDep)
 	}
 
@@ -281,13 +281,13 @@ func findDevOnlyBunPkgs(bunPkgs []bunPackage, prodDeps map[string]string, devDep
 		}
 	}
 
-	for devDep := range devDeps {
+	for _, devDep := range sortediter.Keys(devDeps) {
 		visitDev(devDep)
 	}
 
 	// Packages that are dev-only are those reachable from dev but not from prod
 	devOnly := make(map[string]bool)
-	for name := range devReachable {
+	for _, name := range sortediter.Keys(devReachable) {
 		if !prodReachable[name] {
 			devOnly[name] = true
 		}

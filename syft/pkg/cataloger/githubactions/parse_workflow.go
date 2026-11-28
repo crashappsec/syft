@@ -7,6 +7,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -60,7 +61,7 @@ func parseWorkflowForWorkflowUsage(_ context.Context, _ file.Resolver, _ *generi
 	// we use a collection to help with deduplication before raising to higher level processing
 	pkgs := pkg.NewCollection()
 
-	for _, job := range wf.Jobs {
+	for _, job := range sortediter.Entries(wf.Jobs) {
 		if job.Uses != "" {
 			p, err := newPackageFromUsageStatement(job.Uses, job.UsesComment, reader.Location)
 			if err != nil {
@@ -94,7 +95,7 @@ func parseWorkflowForActionUsage(_ context.Context, _ file.Resolver, _ *generic.
 	// we use a collection to help with deduplication before raising to higher level processing
 	pkgs := pkg.NewCollection()
 
-	for _, job := range wf.Jobs {
+	for _, job := range sortediter.Entries(wf.Jobs) {
 		for _, step := range job.Steps {
 			if step.Uses == "" {
 				continue

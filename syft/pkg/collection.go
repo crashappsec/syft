@@ -7,6 +7,7 @@ import (
 	"github.com/scylladb/go-set/strset"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 )
 
@@ -258,7 +259,7 @@ func (c *Collection) Enumerate(types ...Type) <-chan Package {
 		c.lock.RLock()
 		defer c.lock.RUnlock()
 
-		for ty, ids := range c.idsByType {
+		for ty, ids := range sortediter.Entries(c.idsByType) {
 			if len(types) != 0 {
 				found := false
 			typeCheck:

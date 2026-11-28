@@ -14,6 +14,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -122,11 +123,11 @@ func readPackageJSONDeps(resolver file.Resolver, lockfileLocation file.Location)
 
 // findReachable returns all package names reachable from the given roots via BFS
 // through the dependency graph.
-func findReachable(roots map[string]string, pkgByName map[string]yarnPackage) map[string]bool {
+func findReachable(roots map[string]string, depsByName map[string]map[string]struct{}) map[string]bool {
 	visited := make(map[string]bool)
 	queue := make([]string, 0, len(roots))
 
-	for name := range roots {
+	for _, name := range sortediter.Keys(roots) {
 		queue = append(queue, name)
 	}
 
@@ -139,8 +140,8 @@ func findReachable(roots map[string]string, pkgByName map[string]yarnPackage) ma
 		}
 		visited[name] = true
 
-		if pkg, exists := pkgByName[name]; exists {
-			for depName := range pkg.Dependencies {
+		if deps, exists := depsByName[name]; exists {
+			for _, depName := range sortediter.Keys(deps) {
 				if !visited[depName] {
 					queue = append(queue, depName)
 				}
@@ -152,16 +153,21 @@ func findReachable(roots map[string]string, pkgByName map[string]yarnPackage) ma
 }
 
 func findDevOnlyPkgs(yarnPkgs []yarnPackage, prodDeps, devDeps map[string]string) map[string]bool {
-	pkgByName := make(map[string]yarnPackage)
+	depsByName := make(map[string]map[string]struct{})
 	for _, p := range yarnPkgs {
-		pkgByName[p.Name] = p
+		if depsByName[p.Name] == nil {
+			depsByName[p.Name] = make(map[string]struct{})
+		}
+		for _, depName := range sortediter.Keys(p.Dependencies) {
+			depsByName[p.Name][depName] = struct{}{}
+		}
 	}
 
-	prodTransitive := findReachable(prodDeps, pkgByName)
-	devTransitive := findReachable(devDeps, pkgByName)
+	prodTransitive := findReachable(prodDeps, depsByName)
+	devTransitive := findReachable(devDeps, depsByName)
 
 	devOnly := make(map[string]bool)
-	for name := range devTransitive {
+	for _, name := range sortediter.Keys(devTransitive) {
 		if !prodTransitive[name] {
 			devOnly[name] = true
 		}
@@ -266,7 +272,7 @@ func parseYarnLockYaml(reader io.ReadCloser) ([]yarnPackage, error) {
 	var seenPkgs = strset.New()
 
 	pkgs := []yarnPackage{}
-	for key, value := range lockfile {
+	for key, value := range sortediter.Entries(lockfile) {
 		packageName := findPackageName(key)
 		if packageName == "" {
 			log.WithFields("key", key).Error("unable to parse yarn v2 package key")

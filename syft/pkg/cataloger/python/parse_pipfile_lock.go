@@ -8,6 +8,7 @@ import (
 	"io"
 	"strings"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -67,7 +68,7 @@ func (plp pipfileLockParser) parsePipfileLock(ctx context.Context, _ file.Resolv
 		for _, source := range lock.Meta.Sources {
 			sourcesMap[source.Name] = source.URL
 		}
-		for name, pkgMeta := range lock.Default {
+		for name, pkgMeta := range sortediter.Entries(lock.Default) {
 			var index string
 			if pkgMeta.Index != "" {
 				index = sourcesMap[pkgMeta.Index]

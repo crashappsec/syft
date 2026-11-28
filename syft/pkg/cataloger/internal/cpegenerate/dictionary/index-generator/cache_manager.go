@@ -3,8 +3,10 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 )
 
@@ -215,7 +217,8 @@ func (m *CacheManager) saveIncrementalUpdate(products []NVDProduct, metadata *Ca
 		return err
 	}
 
-	for monthKey, monthProducts := range productsByMonth {
+	for _, monthKey := range slices.Sorted(maps.Keys(productsByMonth)) {
+		monthProducts := productsByMonth[monthKey]
 		if err := m.saveMonthlyBatch(monthKey, monthProducts, metadata, increment); err != nil {
 			return err
 		}
@@ -280,8 +283,8 @@ func mergeProducts(existing, updated []NVDProduct) []NVDProduct {
 	}
 
 	merged := make([]NVDProduct, 0, len(productMap))
-	for _, p := range productMap {
-		merged = append(merged, p)
+	for _, k := range slices.Sorted(maps.Keys(productMap)) {
+		merged = append(merged, productMap[k])
 	}
 
 	return merged
@@ -370,8 +373,8 @@ func (m *CacheManager) LoadAllProducts() ([]NVDProduct, error) {
 
 	// convert map to slice
 	allProducts := make([]NVDProduct, 0, len(productMap))
-	for _, p := range productMap {
-		allProducts = append(allProducts, p)
+	for _, k := range slices.Sorted(maps.Keys(productMap)) {
+		allProducts = append(allProducts, productMap[k])
 	}
 
 	return allProducts, nil

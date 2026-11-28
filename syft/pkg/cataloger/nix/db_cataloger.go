@@ -10,6 +10,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -122,7 +123,7 @@ func (c dbCataloger) selectDBParser(dbLocation file.Location, resolver file.Reso
 func (c dbCataloger) findClosestSchema(got int) int {
 	var closest int
 	var closestDiff int
-	for schema := range c.schemaProcessor {
+	for _, schema := range sortediter.Keys(c.schemaProcessor) {
 		if schema == got {
 			return schema
 		}

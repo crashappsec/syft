@@ -7,6 +7,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -76,7 +77,7 @@ func createMetadata(snapcraft snapcraftYaml) pkg.SnapEntry {
 func extractPackagesFromParts(snapcraft snapcraftYaml, baseMetadata pkg.SnapEntry, location file.Location) []pkg.Package {
 	var packages []pkg.Package
 
-	for _, part := range snapcraft.Parts {
+	for _, part := range sortediter.Entries(snapcraft.Parts) {
 		buildPackages := processBuildPackages(part.BuildPackages, baseMetadata, location)
 		packages = append(packages, buildPackages...)
 

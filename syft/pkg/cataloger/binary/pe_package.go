@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	packageurl "github.com/anchore/packageurl-go"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
 )
@@ -53,7 +54,7 @@ func newPEPackage(versionResources map[string]string, f file.Location) pkg.Packa
 
 func newPEBinaryVersionResourcesFromMap(vr map[string]string) pkg.PEBinary {
 	var kvs pkg.KeyValues
-	for k, v := range vr {
+	for k, v := range sortediter.Entries(vr) {
 		if v == "" {
 			continue
 		}

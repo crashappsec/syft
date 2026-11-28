@@ -16,6 +16,7 @@ import (
 	"github.com/go-git/go-git/v5/storage/memory"
 
 	"github.com/anchore/syft/internal/cache"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/pkg"
 )
 
@@ -310,7 +311,7 @@ func (v *Vcpkg) appendFtrDepsToDeps(df bool, features []any) {
 	}
 	// add each feature's deps at most once: when requested, or when it's a default feature and defaults are enabled.
 	// this must be independent of the requested loop so default features apply even when none are requested.
-	for name, f := range v.Features {
+	for name, f := range sortediter.Entries(v.Features) {
 		if requested[name] || (df && isDefaultFeature(name, v.DefaultFeatures)) {
 			v.Dependencies = append(v.Dependencies, f.Dependencies...)
 		}
@@ -595,11 +596,8 @@ func (r *Resolver) getManifestFromFilesystem(path, baseline, name, fullVersion s
 			return &Vcpkg{}, err
 		}
 		var baselineMatch map[string]any
-		for k, v := range baselineGen {
-			if k == baseline {
-				baselineMatch, _ = v.(map[string]any)
-				break
-			}
+		if v, ok := baselineGen[baseline]; ok {
+			baselineMatch, _ = v.(map[string]any)
 		}
 		var baselineVer vcpkgBaselineVersionObjectEntry
 		for k, v := range baselineMatch {

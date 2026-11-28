@@ -16,6 +16,7 @@ import (
 
 	"github.com/anchore/syft/internal"
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -222,7 +223,7 @@ func (c *goModCataloger) visitPackages(
 		}
 
 		// extract module dependencies
-		for _, imp := range p.Imports {
+		for _, imp := range sortediter.Entries(p.Imports) {
 			if imp.Module != nil && imp.Module.Path != module.Path {
 				if dependencies[module.Path] == nil {
 					dependencies[module.Path] = []string{imp.Module.Path}
@@ -260,7 +261,7 @@ func (c *goModCataloger) catalogModules(
 	syftPackages := make([]pkg.Package, 0)
 	moduleToPackage := make(map[string]artifact.Identifiable)
 
-	for _, m := range modules {
+	for _, m := range sortediter.Entries(modules) {
 		if isRelativeImportOrMain(m.Path) {
 			// relativeImport modules are already accounted for by their full module paths at other portions of syft's cataloging
 			// example: something like ../../ found as a module for go.mod b, which is sub to go.mod a is accounted for
@@ -412,7 +413,7 @@ func (c *goModCataloger) assembleResults(catalogedPkgs []pkg.Package, goModPacka
 
 	pkgsSlice = append(pkgsSlice, catalogedPkgs...)
 
-	for _, p := range goModPackages {
+	for _, p := range sortediter.Entries(goModPackages) {
 		pkgsSlice = append(pkgsSlice, p)
 	}
 

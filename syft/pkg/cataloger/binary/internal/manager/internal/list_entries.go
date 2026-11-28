@@ -58,10 +58,7 @@ func (l LogicalEntryKeys) Swap(i, j int) {
 }
 
 func NewLogicalEntryKeys(m map[LogicalEntryKey]EntryInfo) LogicalEntryKeys {
-	var keys LogicalEntryKeys
-	for k := range m {
-		keys = append(keys, k)
-	}
+	keys := LogicalEntryKeys(maps.Keys(m))
 	sort.Sort(keys)
 	return keys
 }

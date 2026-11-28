@@ -522,7 +522,7 @@ func (j *archiveParser) discoverMainPackageFromPomInfo(ctx context.Context) (gro
 
 func (j *archiveParser) buildArtifactsMap(properties map[string]pkg.JavaPomProperties) *strset.Set {
 	artifactsMap := strset.New()
-	for _, propertiesObj := range properties {
+	for _, propertiesObj := range sortedIter(properties) {
 		artifactsMap.Add(propertiesObj.ArtifactID)
 	}
 	return artifactsMap
@@ -587,7 +587,7 @@ func (j *archiveParser) isExactMatch(props pkg.JavaPomProperties, pom *parsedPom
 func (j *archiveParser) handleSinglePomXML(properties map[string]pkg.JavaPomProperties,
 	projects map[string]*parsedPomProject, currentPom *parsedPomProject) *parsedPomProject {
 	if len(properties) == 0 && len(projects) == 1 {
-		for _, projectsObj := range projects {
+		for _, projectsObj := range sortedIter(projects) {
 			return projectsObj
 		}
 	}

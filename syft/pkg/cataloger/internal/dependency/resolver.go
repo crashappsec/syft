@@ -6,6 +6,7 @@ import (
 	"github.com/scylladb/go-set/strset"
 
 	"github.com/anchore/syft/internal"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/pkg"
 	"github.com/anchore/syft/syft/pkg/cataloger/generic"
@@ -69,7 +70,7 @@ func Resolve(specifier Specifier, pkgs []pkg.Package) (relationships []artifact.
 		specs := specsByPkg[dependantPkg.ID()]
 		for _, spec := range specs {
 			for _, resource := range deduplicate(spec.Requires) {
-				for providingPkgID := range pkgsProvidingResource[resource] {
+				for _, providingPkgID := range sortediter.Keys(pkgsProvidingResource[resource]) {
 					// prevent creating duplicate relationships
 					pairKey := string(providingPkgID) + "-" + string(dependantPkg.ID())
 					if seen.Has(pairKey) {

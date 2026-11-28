@@ -10,6 +10,7 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 
 	"github.com/anchore/syft/internal"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -87,7 +88,7 @@ func parseGemSpecEntries(ctx context.Context, resolver file.Resolver, _ *generic
 			continue
 		}
 
-		for field, pattern := range patterns {
+		for field, pattern := range sortediter.Entries(patterns) {
 			matchMap := internal.MatchNamedCaptureGroups(pattern, sanitizedLine)
 			if value := matchMap[field]; value != "" {
 				if pp := postProcessors[field]; pp != nil {

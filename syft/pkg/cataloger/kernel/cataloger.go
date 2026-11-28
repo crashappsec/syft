@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/anchore/syft/internal/log"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/internal/unknown"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
@@ -113,7 +114,7 @@ func createKernelToModuleRelationships(kernelPackages, modulePackages []pkg.Pack
 	// since we try to use singular directions for relationships, we'll use "dependency of" here instead:
 	// [kernel] --(dependency of)--> [module]
 	var moduleToKernelRelationships []artifact.Relationship
-	for kernelVersion, modules := range modulesByKernelVersion {
+	for kernelVersion, modules := range sortediter.Entries(modulesByKernelVersion) {
 		kps, ok := kernelPackagesByVersion[kernelVersion]
 		if !ok {
 			// it's ok if there is a module that has no installed kernel...

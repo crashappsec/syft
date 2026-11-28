@@ -1,9 +1,12 @@
 package cpegenerate
 
 import (
+	"cmp"
 	"strconv"
 
 	"github.com/scylladb/go-set/strset"
+
+	"github.com/anchore/syft/internal/sortediter"
 )
 
 // fieldCandidate represents a single "guess" for a specific field in a future CPE (vendor, product, target SW, etc).
@@ -77,7 +80,24 @@ func (s fieldCandidateSet) union(others ...fieldCandidateSet) {
 }
 
 func (s fieldCandidateSet) list() (results []fieldCandidate) {
-	for c := range s {
+	for c := range sortediter.EntriesFunc(s, func(a, b fieldCandidate) int {
+		if d := cmp.Compare(a.value, b.value); d != 0 {
+			return d
+		}
+		if a.disallowSubSelections != b.disallowSubSelections {
+			if a.disallowSubSelections {
+				return 1
+			}
+			return -1
+		}
+		if a.disallowDelimiterVariations != b.disallowDelimiterVariations {
+			if a.disallowDelimiterVariations {
+				return 1
+			}
+			return -1
+		}
+		return 0
+	}) {
 		results = append(results, c)
 	}
 

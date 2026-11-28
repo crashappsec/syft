@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/anchore/syft/internal"
+	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/pkg"
 )
 
@@ -41,7 +42,7 @@ func upstreamCandidates(m pkg.ApkDBEntry) (candidates []upstreamCandidate) {
 		}
 	}
 
-	for prefix, typ := range prefixesToPackageType {
+	for prefix, typ := range sortediter.Entries(prefixesToPackageType) {
 		if after, ok0 := strings.CutPrefix(name, prefix); ok0 {
 			t := after
 			if t != "" {

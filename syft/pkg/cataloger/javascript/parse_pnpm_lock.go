@@ -164,7 +164,15 @@ func (p *pnpmV9LockYaml) Parse(_ float64, doc *yaml.Node) ([]pnpmPackage, error)
 			continue
 		}
 		pkgKey := name + "@" + ver
-		packages[pkgKey] = pnpmPackage{Name: name, Version: ver, Integrity: entry.Resolution["integrity"], Dev: entry.Dev}
+		if existing, exists := packages[pkgKey]; exists {
+			existing.Dev = existing.Dev && entry.Dev
+			if integrity := entry.Resolution["integrity"]; integrity != "" {
+				existing.Integrity = integrity
+			}
+			packages[pkgKey] = existing
+		} else {
+			packages[pkgKey] = pnpmPackage{Name: name, Version: ver, Integrity: entry.Resolution["integrity"], Dev: entry.Dev}
+		}
 	}
 
 	for key, snapshotInfo := range sortedIter(p.Snapshots) {
@@ -175,7 +183,9 @@ func (p *pnpmV9LockYaml) Parse(_ float64, doc *yaml.Node) ([]pnpmPackage, error)
 		}
 		pkgKey := name + "@" + ver
 		if pkg, ok := packages[pkgKey]; ok {
-			pkg.Dependencies = make(map[string]string)
+			if pkg.Dependencies == nil {
+				pkg.Dependencies = make(map[string]string)
+			}
 			for name, versionSpecifier := range sortedIter(snapshotInfo.Dependencies) {
 				var normalizedVersion = strings.SplitN(versionSpecifier, "(", 2)[0]
 				pkg.Dependencies[name] = normalizedVersion
@@ -384,7 +394,7 @@ func sortedIter[K cmp.Ordered, V any](values map[K]V) iter.Seq2[K, V] {
 // toSortedSlice converts the map of packages to a sorted slice for deterministic output.
 func toSortedSlice(packages map[string]pnpmPackage) []pnpmPackage {
 	pkgs := make([]pnpmPackage, 0, len(packages))
-	for _, p := range packages {
+	for _, p := range sortedIter(packages) {
 		pkgs = append(pkgs, p)
 	}
 
