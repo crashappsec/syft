@@ -213,6 +213,14 @@
       "min_packages": 1
     },
     {
+      "id": "python-control",
+      "ecosystem": "python",
+      "kind": "control",
+      "check": "deterministic_control",
+      "fixture": "python-control",
+      "min_packages": 3
+    },
+    {
       "id": "r",
       "ecosystem": "r",
       "kind": "control",
