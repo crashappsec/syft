@@ -146,6 +146,12 @@ def fingerprint_syft_json(doc: dict[str, Any]) -> tuple[str, list[list[str]], se
             c.get("cpe", "") if isinstance(c, dict) else str(c)
             for c in (a.get("cpes") or [])
         )
+        lics = sorted(
+            str(l.get("spdxExpression") or l.get("value") or "")
+            if isinstance(l, dict)
+            else str(l)
+            for l in (a.get("licenses") or [])
+        )
         normalized_arts.append({
             "id": str(a.get("id") or ""),
             "name": str(a.get("name") or ""),
@@ -153,6 +159,7 @@ def fingerprint_syft_json(doc: dict[str, Any]) -> tuple[str, list[list[str]], se
             "type": str(a.get("type") or ""),
             "purl": str(a.get("purl") or ""),
             "foundBy": str(a.get("foundBy") or ""),
+            "licenses": lics,
             "cpes": cpes,
             "metadata": a.get("metadata"),
         })
@@ -246,6 +253,52 @@ def run_missing_package(binary: Path, case: dict[str, Any], fixtures_root: Path,
     return state
 
 
+def verify_semantic_assertions(doc: dict[str, Any], case: dict[str, Any], scan_num: int) -> None:
+    req_licenses: dict[str, list[str]] = case.get("required_licenses") or {}
+    req_metadata: dict[str, dict[str, Any]] = case.get("required_metadata") or {}
+    if not req_licenses and not req_metadata:
+        return
+    arts = doc.get("artifacts") or []
+    by_pkg: dict[str, list[dict[str, Any]]] = {}
+    for a in arts:
+        key = f"{a.get('name') or ''}@{a.get('version') or ''}"
+        by_pkg.setdefault(key, []).append(a)
+    for pkg_key, want_lics in req_licenses.items():
+        matches = by_pkg.get(pkg_key) or []
+        if not matches:
+            raise RuntimeError(f"{case['id']}: scan {scan_num} missing package {pkg_key!r} for required_licenses")
+        found_lics: set[str] = set()
+        for a in matches:
+            for lic in (a.get("licenses") or []):
+                if isinstance(lic, dict):
+                    if lic.get("value"):
+                        found_lics.add(str(lic["value"]))
+                    if lic.get("spdxExpression"):
+                        found_lics.add(str(lic["spdxExpression"]))
+                elif lic:
+                    found_lics.add(str(lic))
+        for wl in want_lics:
+            if wl not in found_lics:
+                raise RuntimeError(f"{case['id']}: scan {scan_num} package {pkg_key!r} missing required license {wl!r} (got {sorted(found_lics)})")
+    for pkg_key, want_fields in req_metadata.items():
+        matches = by_pkg.get(pkg_key) or []
+        if not matches:
+            raise RuntimeError(f"{case['id']}: scan {scan_num} missing package {pkg_key!r} for required_metadata")
+        for field, want_val in want_fields.items():
+            matched = any(
+                isinstance(a.get("metadata"), dict) and a["metadata"].get(field) == want_val
+                for a in matches
+            )
+            if not matched:
+                got_vals = [
+                    a.get("metadata", {}).get(field) if isinstance(a.get("metadata"), dict) else None
+                    for a in matches
+                ]
+                raise RuntimeError(
+                    f"{case['id']}: scan {scan_num} package {pkg_key!r} metadata.{field} expected {want_val!r}, got {got_vals!r}"
+                )
+
+
 def run_changing_reference(binary: Path, case: dict[str, Any], fixtures_root: Path, *, mode: str, budget: int, timeout_sec: int) -> dict[str, Any]:
     fixture_dir = fixtures_root / case["fixture"]
     target = tuple(case["target_package"])
@@ -257,6 +310,9 @@ def run_changing_reference(binary: Path, case: dict[str, Any], fixtures_root: Pa
         "observed_values": [],
         "observations": [],
     }
+    if mode == "regression" and (case.get("required_licenses") or case.get("required_metadata")):
+        syft_doc = syft_scan_json(binary, fixture_dir, "syft-json", include_dev=False, timeout_sec=timeout_sec)
+        verify_semantic_assertions(syft_doc, case, 1)
     for scan_num in range(1, budget + 1):
         doc = syft_scan_json(binary, fixture_dir, "cyclonedx-json", include_dev=False, timeout_sec=timeout_sec)
         comps = doc.get("components") or []
@@ -306,6 +362,7 @@ def run_syft_json_drift(binary: Path, case: dict[str, Any], fixtures_root: Path,
             for rp in req_pkgs:
                 if rp not in present_keys:
                     raise RuntimeError(f"{case['id']}: scan {scan_num} missing required package {rp!r}")
+            verify_semantic_assertions(doc, case, scan_num)
         state["completed_scans"] = scan_num
         if fp not in state["observed_values"]:
             state["observed_values"].append(fp)

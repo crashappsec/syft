@@ -101,13 +101,27 @@ func (ulp uvLockParser) parseUvLock(ctx context.Context, _ file.Resolver, _ *gen
 	return pkgs, dependency.Resolve(specifier, pkgs), err
 }
 
+// uvSourceKeyPriority orders uv.lock [[package]].source primary locator keys
+// ahead of secondary metadata keys such as "subdirectory", "rev", or "tag".
+var uvSourceKeyPriority = []string{
+	"registry",
+	"url",
+	"git",
+	"path",
+	"directory",
+	"editable",
+	"virtual",
+}
+
 func extractUvIndex(p uvPackage) string {
+	for _, key := range uvSourceKeyPriority {
+		if val, ok := p.Source[key]; ok && val != "" {
+			return val
+		}
+	}
 	keys := sortediter.Keys(p.Source)
 	if len(keys) == 0 {
 		return ""
-	}
-	if reg, ok := p.Source["registry"]; ok {
-		return reg
 	}
 	return p.Source[keys[0]]
 }

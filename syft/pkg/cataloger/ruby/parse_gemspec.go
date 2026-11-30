@@ -10,7 +10,6 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 
 	"github.com/anchore/syft/internal"
-	"github.com/anchore/syft/internal/sortediter"
 	"github.com/anchore/syft/syft/artifact"
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -35,26 +34,31 @@ var unicodePattern = regexp.MustCompile(`\\u(?P<unicode>[0-9A-F]{4})`)
 // (s./gem./spec./...) is discarded; only the trailing attribute is captured.
 var rubyInterpolationPattern = regexp.MustCompile(`#\{\s*(?:\w+\.)?(name|version)\s*\}`)
 
-var patterns = map[string]*regexp.Regexp{
+type gemspecPattern struct {
+	field   string
+	pattern *regexp.Regexp
+}
+
+var patterns = []gemspecPattern{
 	// match example:       name = "railties".freeze   --->   railties
-	"name": regexp.MustCompile(`.*\.name\s*=\s*["']{1}(?P<name>.*)["']{1} *`),
+	{field: "name", pattern: regexp.MustCompile(`.*\.name\s*=\s*["'](?P<name>[^"']*)["'] *`)},
 
 	// match example:       version = "1.0.4".freeze   --->   1.0.4
-	"version": regexp.MustCompile(`.*\.version\s*=\s*["']{1}(?P<version>.*)["']{1} *`),
+	{field: "version", pattern: regexp.MustCompile(`.*\.version\s*=\s*["'](?P<version>[^"']*)["'] *`)},
 
 	// match example:
 	// homepage = "https://github.com/anchore/syft".freeze   --->   https://github.com/anchore/syft
-	"homepage": regexp.MustCompile(`.*\.homepage\s*=\s*["']{1}(?P<homepage>.*)["']{1} *`),
+	{field: "homepage", pattern: regexp.MustCompile(`.*\.homepage\s*=\s*["'](?P<homepage>[^"']*)["'] *`)},
 
 	// match example:       files = ["exe/bundle".freeze, "exe/bundler".freeze]    --->    "exe/bundle".freeze, "exe/bundler".freeze
-	"files": regexp.MustCompile(`.*\.files\s*=\s*\[(?P<files>.*)] *`),
+	{field: "files", pattern: regexp.MustCompile(`.*\.files\s*=\s*\[(?P<files>[^\]]*)] *`)},
 
 	// match example:       authors = ["Andr\u00E9 Arko".freeze, "Samuel Giddins".freeze, "Colby Swandale".freeze,
 	//								   "Hiroshi Shibata".freeze, "David Rodr\u00EDguez".freeze, "Grey Baker".freeze...]
-	"authors": regexp.MustCompile(`.*\.authors\s*=\s*\[(?P<authors>.*)] *`),
+	{field: "authors", pattern: regexp.MustCompile(`.*\.authors\s*=\s*\[(?P<authors>[^\]]*)] *`)},
 
 	// match example:	    licenses = ["MIT".freeze]   ----> "MIT".freeze
-	"licenses": regexp.MustCompile(`.*\.licenses\s*=\s*\[(?P<licenses>.*)] *`),
+	{field: "licenses", pattern: regexp.MustCompile(`.*\.licenses\s*=\s*\[(?P<licenses>[^\]]*)] *`)},
 }
 
 var postProcessors = map[string]postProcessor{
@@ -88,16 +92,14 @@ func parseGemSpecEntries(ctx context.Context, resolver file.Resolver, _ *generic
 			continue
 		}
 
-		for field, pattern := range sortediter.Entries(patterns) {
-			matchMap := internal.MatchNamedCaptureGroups(pattern, sanitizedLine)
-			if value := matchMap[field]; value != "" {
-				if pp := postProcessors[field]; pp != nil {
-					fields[field] = pp(value)
+		for _, entry := range patterns {
+			matchMap := internal.MatchNamedCaptureGroups(entry.pattern, sanitizedLine)
+			if value := matchMap[entry.field]; value != "" {
+				if pp := postProcessors[entry.field]; pp != nil {
+					fields[entry.field] = pp(value)
 				} else {
-					fields[field] = value
+					fields[entry.field] = value
 				}
-				// TODO: know that a line could actually match on multiple patterns, this is unlikely though
-				break
 			}
 		}
 	}

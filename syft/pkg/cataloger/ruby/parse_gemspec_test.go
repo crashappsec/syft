@@ -2,9 +2,11 @@ package ruby
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/anchore/syft/syft/file"
 	"github.com/anchore/syft/syft/pkg"
@@ -141,4 +143,59 @@ func TestParseGemspec_ResolvesRubyInterpolation(t *testing.T) {
 	}
 
 	pkgtest.TestFileParser(t, fixture, parseGemSpecEntries, []pkg.Package{expectedPkg}, nil)
+}
+
+type gemspecStrRC struct{ *strings.Reader }
+
+func (gemspecStrRC) Close() error { return nil }
+
+func TestParseGemspecMultiFieldLinePreservesAllFields(t *testing.T) {
+	t.Run("homepage and licenses on same line", func(t *testing.T) {
+		const content = `Gem::Specification.new do |s|
+  s.name = "demo-gem"
+  s.version = "1.2.3"
+  s.homepage = "https://example.com"; s.licenses = ["MIT"]
+end
+`
+		for i := range 50 {
+			reader := file.NewLocationReadCloser(file.NewLocation("demo.gemspec"), gemspecStrRC{strings.NewReader(content)})
+			pkgs, _, err := parseGemSpecEntries(context.Background(), nil, nil, reader)
+			require.NoError(t, err)
+			require.Len(t, pkgs, 1, "iteration %d: expected 1 gem", i)
+			assert.Equal(t, "demo-gem", pkgs[0].Name)
+			assert.Equal(t, "1.2.3", pkgs[0].Version)
+
+			meta, ok := pkgs[0].Metadata.(pkg.RubyGemspec)
+			require.True(t, ok)
+			assert.Equal(t, "https://example.com", meta.Homepage, "iteration %d: homepage must be preserved", i)
+
+			var licValues []string
+			for _, l := range pkgs[0].Licenses.ToSlice() {
+				licValues = append(licValues, l.Value)
+			}
+			assert.Contains(t, licValues, "MIT", "iteration %d: MIT license must be preserved", i)
+		}
+	})
+
+	t.Run("name and version on same line", func(t *testing.T) {
+		const content = `Gem::Specification.new do |s|
+  s.name = "demo-gem"; s.version = "1.2.3"
+  s.licenses = ["Apache-2.0"]
+end
+`
+		for i := range 50 {
+			reader := file.NewLocationReadCloser(file.NewLocation("demo.gemspec"), gemspecStrRC{strings.NewReader(content)})
+			pkgs, _, err := parseGemSpecEntries(context.Background(), nil, nil, reader)
+			require.NoError(t, err)
+			require.Len(t, pkgs, 1, "iteration %d: gem must not be dropped when name and version share a line", i)
+			assert.Equal(t, "demo-gem", pkgs[0].Name)
+			assert.Equal(t, "1.2.3", pkgs[0].Version)
+
+			var licValues []string
+			for _, l := range pkgs[0].Licenses.ToSlice() {
+				licValues = append(licValues, l.Value)
+			}
+			assert.Contains(t, licValues, "Apache-2.0", "iteration %d: Apache-2.0 license must be preserved", i)
+		}
+	})
 }

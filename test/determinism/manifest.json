@@ -53,6 +53,11 @@
       "fixture": "python-uv-source-drift",
       "target_package": ["demo-pkg", "1.2.3"],
       "target_purl": "pkg:pypi/demo-pkg@1.2.3",
+      "required_metadata": {
+        "demo-pkg@1.2.3": {
+          "index": "https://example.com/project.tar.gz"
+        }
+      },
       "min_packages": 1
     },
     {
@@ -62,6 +67,14 @@
       "check": "syft_json_drift",
       "fixture": "ruby-gemspec-multi-field",
       "required_packages": ["demo-gem@1.2.3"],
+      "required_licenses": {
+        "demo-gem@1.2.3": ["MIT"]
+      },
+      "required_metadata": {
+        "demo-gem@1.2.3": {
+          "homepage": "https://example.com"
+        }
+      },
       "min_packages": 1,
       "min_relationships": 2
     },
@@ -82,6 +95,17 @@
       "check": "syft_json_drift",
       "fixture": "multi-file-concurrent",
       "required_packages": ["resolve@1.22.8", "demo-pkg@1.2.3", "demo-gem@1.2.3", "mid@1.0.0"],
+      "required_licenses": {
+        "demo-gem@1.2.3": ["MIT"]
+      },
+      "required_metadata": {
+        "demo-gem@1.2.3": {
+          "homepage": "https://example.com"
+        },
+        "demo-pkg@1.2.3": {
+          "index": "https://example.com/project.tar.gz"
+        }
+      },
       "min_packages": 8
     },
     {

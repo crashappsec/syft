@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 [[package]]
 name = "demo-pkg"
 version = "1.2.3"
-source = { registry = "https://pypi.org/simple", mirror = "https://mirror.example/simple", alt = "https://alt.example/simple" }
+source = { url = "https://example.com/project.tar.gz", subdirectory = "python" }
 
 [[package]]
 name = "helper-lib"
